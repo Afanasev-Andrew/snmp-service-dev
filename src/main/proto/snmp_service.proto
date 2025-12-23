@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package snmp.v1;
+
+option java_multiple_files = true;
+option java_package = "com.bulat.snmp.v1";
+option java_outer_classname = "SnmpServiceProto";
+
+// Структура максимально близка к Snmp*RequestDTO/ResponseDTO из OpenNMS core/snmp/proxy-rpc-impl.
+
+message SnmpAgent {
+  string host = 1;
+  int32 port = 2; // default 161
+  SnmpVersion version = 3;
+
+  // v1/v2c
+  string community = 4;
+
+  // v3
+  string security_name = 5;
+  string auth_protocol = 6;
+  string auth_password = 7;
+  string priv_protocol = 8;
+  string priv_password = 9;
+  string context_name = 10;
+  string context_engine_id = 11;
+
+  int32 retries = 20;
+  int32 timeout_ms = 21;
+}
+
+enum SnmpVersion {
+  SNMP_VERSION_UNSPECIFIED = 0;
+  SNMPv1 = 1;
+  SNMPv2c = 2;
+  SNMPv3 = 3;
+}
+
+message Oid {
+  string value = 1; // dotted string
+}
+
+message VarBind {
+  Oid oid = 1;
+  // Значение строкой для простоты. Позже можно добавить типизированные варианты (int, octet, counter и т.д.)
+  string value = 2;
+  string syntax = 3; // текстовое имя типа (Counter64, Gauge32, OctetString, Opaque, Integer32, UnsignedInteger32 ...)
+}
+
+message SnmpGetRequest {
+  SnmpAgent agent = 1;
+  repeated Oid oids = 2;
+}
+
+message SnmpSetRequest {
+  SnmpAgent agent = 1;
+  repeated VarBind varbinds = 2;
+}
+
+message SnmpWalkRequest {
+  SnmpAgent agent = 1;
+  Oid root_oid = 2;
+}
+
+enum ErrorCode {
+  ERROR_NONE = 0;
+  ERROR_TIMEOUT = 1;
+  ERROR_UNREACHABLE = 2;
+  ERROR_AUTH = 3;
+  ERROR_SNMP = 4; // generic SNMP error code
+  ERROR_UNKNOWN = 99;
+}
+
+message SnmpResponse {
+  ErrorCode error = 1;
+  string error_message = 2;
+  repeated VarBind varbinds = 3;
+}
+
+service SnmpService {
+  rpc Get (SnmpGetRequest) returns (SnmpResponse);
+  rpc Set (SnmpSetRequest) returns (SnmpResponse);
+  rpc Walk (SnmpWalkRequest) returns (stream SnmpResponse); // стриминг для большого дерева
+}
+

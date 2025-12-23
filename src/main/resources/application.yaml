@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: snmp-grpc-service
+
+server:
+  port: 8080
+
+grpc:
+  server:
+    port: 50051
+    # TLS/mTLS можно включить позже:
+    # security:
+    #   enabled: true
+    #   certificateChain: classpath:certs/server.crt
+    #   privateKey: classpath:certs/server.key
