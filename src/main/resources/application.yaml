@@ -1,15 +1,29 @@
 spring:
   application:
-    name: snmp-grpc-service
+    name: snmp-monitoring-service
 
 server:
   port: 8080
 
+# gRPC сервер настройки
 grpc:
   server:
     port: 50051
-    # TLS/mTLS можно включить позже:
+    # TLS/mTLS можно включить позже для безопасности:
     # security:
     #   enabled: true
     #   certificateChain: classpath:certs/server.crt
     #   privateKey: classpath:certs/server.key
+
+# Настройки SNMP опросов
+snmp:
+  polling:
+    enabled: true              # Включить автоматический опрос
+    interval-seconds: 300       # Интервал опроса в секундах (5 минут = 300 сек)
+    default-timeout-ms: 3000    # Таймаут SNMP запроса в миллисекундах
+    default-retries: 2          # Количество повторов при ошибке
+
+logging:
+  level:
+    com.bulat.bulat: INFO
+    org.snmp4j: WARN
